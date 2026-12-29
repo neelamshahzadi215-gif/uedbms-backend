@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\V1\ApplicationController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DutyOrderController;
+use App\Http\Controllers\Api\V1\BillingController;
+use App\Http\Controllers\Api\V1\InvigilatorQrController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SessionCatalogController;
@@ -56,5 +58,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/duty-orders/{orderId}', [DutyOrderController::class, 'show']);
         Route::get('/applications/{id}/proforma', [ApplicationController::class, 'proforma']);
         Route::post('/applications/{id}/noc', [ApplicationController::class, 'uploadNoc']);
+        // Member 3: Remuneration Billing, Cheque Tracker & QR Attendance
+        Route::get('/duty-orders/{orderId}/claim-eligibility', [BillingController::class, 'claimEligibility']);
+        Route::post('/bills', [BillingController::class, 'store']);
+        Route::get('/bills', [BillingController::class, 'index']);
+        Route::patch('/bills/{billId}/status', [BillingController::class, 'transitionStatus']);
+
+        Route::post('/invigilator/roll-slip/verify', [InvigilatorQrController::class, 'verify']);
+        Route::post('/invigilator/roll-slip/mark-present', [InvigilatorQrController::class, 'markPresent']);
     });
 });
