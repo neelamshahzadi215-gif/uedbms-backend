@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BillingController;
+use App\Http\Controllers\Api\V1\InvigilatorQrController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Middleware\AuditLogMiddleware;
@@ -36,5 +38,14 @@ Route::prefix('v1')->group(function () {
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
         Route::post('/devices/fcm-token', [NotificationController::class, 'registerFcmToken']);
+
+        // Member 3: Remuneration Billing, Cheque Tracker & QR Attendance
+        Route::get('/duty-orders/{orderId}/claim-eligibility', [BillingController::class, 'claimEligibility']);
+        Route::post('/bills', [BillingController::class, 'store']);
+        Route::get('/bills', [BillingController::class, 'index']);
+        Route::patch('/bills/{billId}/status', [BillingController::class, 'transitionStatus']);
+
+        Route::post('/invigilator/roll-slip/verify', [InvigilatorQrController::class, 'verify']);
+        Route::post('/invigilator/roll-slip/mark-present', [InvigilatorQrController::class, 'markPresent']);
     });
 });
