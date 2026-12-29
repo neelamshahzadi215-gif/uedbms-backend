@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ApplicationController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DutyOrderController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\SessionCatalogController;
 use App\Http\Middleware\AuditLogMiddleware;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +20,11 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/otp/resend', [AuthController::class, 'resendOtp']);
     Route::post('/auth/password/forgot', [AuthController::class, 'forgotPassword']);
     Route::post('/auth/password/reset', [AuthController::class, 'resetPassword']);
+
+    // Signed temporary download URL for private Member 2 documents
+    Route::get('/applications/{id}/documents/{docId}/download', [ApplicationController::class, 'downloadDocument'])
+        ->name('api.v1.applications.documents.download')
+        ->middleware('signed');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -36,5 +45,16 @@ Route::prefix('v1')->group(function () {
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
         Route::post('/devices/fcm-token', [NotificationController::class, 'registerFcmToken']);
+
+        // Member 2: Dashboard, Sessions, Applications & Duty Orders (M-05 to M-13)
+        Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
+        Route::get('/sessions', [SessionCatalogController::class, 'index']);
+        Route::get('/sessions/{id}/centers', [SessionCatalogController::class, 'centers']);
+        Route::post('/applications', [ApplicationController::class, 'store']);
+        Route::get('/applications/{id}', [ApplicationController::class, 'show']);
+        Route::get('/my-duties', [DutyOrderController::class, 'myDuties']);
+        Route::get('/duty-orders/{orderId}', [DutyOrderController::class, 'show']);
+        Route::get('/applications/{id}/proforma', [ApplicationController::class, 'proforma']);
+        Route::post('/applications/{id}/noc', [ApplicationController::class, 'uploadNoc']);
     });
 });
